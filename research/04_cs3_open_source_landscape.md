@@ -103,7 +103,7 @@
 | Tool | Licence · latest | What it is | How it helps CS3 | Caveats |
 |---|---|---|---|---|
 | **CAKE** (`sch_cake`) [V] | GPL-2.0 OR BSD-3; mainline since 4.19 | Shaper + COBALT AQM + diffserv tins + per-host fairness + NAT awareness + overhead compensation | Core enforcement (C3/O2/K2). Tins give no-starvation (K4). `dual-srchost/dsthost nat` gives per-device fairness (E3: 3 TVs + game). `tc qdisc change … bandwidth X` is the live actuator for C2. `tc -s` per-tin delay/drops/backlog feeds O3 | One CPU core per instance (an IPFire report: about 190 vs 650 Mbit/s for fq_codel on a Celeron [S]). Shape at 80–95% of line rate. Hardware NAT offload bypasses it. Ingress tins need DSCP restored |
-| **cake_mq** [V usage, S kernel] | GPL-2.0; reportedly Linux 7.0, backported to OpenWrt 25.12 [S] | Multi-queue CAKE with shared shaper state | E5: removes the single-core limit | New; needs a matching kernel and iproute2 |
+| **cake_mq** [V usage, S kernel] | GPL-2.0; reportedly Linux 7.0, backported to OpenWrt 25.12 [S] | Multi-queue CAKE with shared shaper state | E5: removes the single-core limit | **Avoid on OpenWrt 25.12:** open issue [#22344](https://github.com/openwrt/openwrt/issues/22344) shows about 10× regressions, and MediaTek drivers use one TX queue (see `08`) |
 | **fq_codel** [K] | GPL-2.0; mainline | Flow-queueing + CoDel (no shaping) | Cheap leaf under HTB/HFSC; a strong baseline arm (C7/O4) | No tins, so priority must come from the parent classes |
 | **HTB** [K] | GPL-2.0 | Hierarchical rate/ceil with borrowing | Explicit per-class guaranteed minimums give a provable no-starvation bound (K4); per-device/intent classes (C5) | Root lock limits it to one core; tree edits must be atomic (`tc -batch`) |
 | **HFSC** [K] | GPL-2.0 | Separate real-time and link-share curves | Hard latency bound for a "work call" class (C5) while others keep link-share (K4) | Hard to configure correctly |
@@ -270,7 +270,7 @@
 
 | Tool | Licence · latest | How it helps CS3 | Caveats |
 |---|---|---|---|
-| **cake-stats** [V] | MIT; v1.0.30 | Parses every CAKE per-tin field (delays, backlog, drops, marks, flows) every 100 ms; `/api/stats`, `/api/history`, SSE `/events`. **Direct O3 queue-depth source** | — |
+| **cake-stats** [V] | MIT; v1.0.30 | Parses every CAKE per-tin field (delays, backlog, drops, marks, flows) every 100 ms; `/api/stats`, `/api/history`, SSE `/events`. **Direct O3 queue-depth source** | A web UI, not a Prometheus exporter, so write a small `tc -j -s qdisc` exporter for Grafana (see `08`) |
 | **node_exporter** [V] | Apache-2.0; v1.12.1 | `qdisc` collector + CPU (E5) | No per-tin CAKE fields |
 | **tc_exporter** [V] | MIT; v0.9.0-rc1 | netlink tc stats, **multi-netns** (fits the testbed) | No CAKE collector |
 | **prometheus-node-exporter-lua** [V] | Apache-2.0; 2026.06.05 | OpenWrt collectors (`wifi_stations`, `hostapd_stations`, `nft_counters`, `textfile`) | **No airtime/AQL metric**: add a textfile collector over debugfs, giving a Jain-over-airtime panel (E3) |
