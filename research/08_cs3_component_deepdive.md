@@ -689,3 +689,88 @@ Every event is a Grafana annotation and a decision-log entry (K4 / K10).
 - **`04` landscape:** `cake_mq` should be **avoided** on 25.12 (#22344), and cake-stats is a web UI, **not** a Prometheus exporter, so write our own.
 - **`05` multipath:** mwan3 is iptables-based. On 25.12, use **pbr** or our own nft marks + `ip rule` for our policy. mwan3 remains a *conceptual* baseline (static weighted / failover).
 - **`06` band/SSID:** corrected to `airtime_mode 0` with LagLens as the only owner of weights, `cell_density 2` on 2.4 GHz, a WPA2-only IoT SSID, the driver capability gate, WED off, and MAC re-binding.
+
+---
+
+## Part G: problem-side components, i.e. the traffic itself
+
+These are the traffic types the brief names. Each row gives the protocol underneath, why it suffers, how LagLens recognises it without reading payload, and how it is treated. Facts are cited where found; otherwise they are marked [K].
+
+| Traffic (brief) | Underlying tech | Why it suffers in a busy home | How LagLens recognises it (headers/timing only) | Treatment |
+|---|---|---|---|---|
+| **Video call** (Teams/Zoom/Meet/WhatsApp) | WebRTC/RTP over UDP (SRTP-encrypted), Opus audio in about 20 ms frames, video at 0.5–4 Mbps. Teams media ports 50000–50059, Zoom 8801–8803 [S]. Apps mark DSCP only when an admin configures it [S] | Jitter and delay from queues filled by downloads; loss on weak Wi-Fi | Symmetric bidirectional UDP; small packets about every 20 ms; steady rate; known port ranges as a *hint*. Header-only quality estimation is possible (vcaml) | Video/Voice tin (AF41 for video, EF only for audio-sized flows, because the WMM Voice queue doesn't aggregate) [S]; Wi-Fi airtime boost if the client is the bottleneck |
+| **ISO / large download** | Many parallel TCP flows (CUBIC/BBR) or QUIC [K]; fills every buffer it can | It *causes* bufferbloat for everyone else | High packets per second, large packets, long-lived, many concurrent flows per host (dscpclassify: ≥10 connections = bulk [V]) | Bulk tin (≥6.25%, never starved); optional offload to a second WAN within a data budget |
+| **Software updates / cloud backup** | TCP/QUIC, often **upload**-heavy (backup) [K] | Saturates the uplink, so ACKs and calls queue behind it | Sustained upload from one host; `bulk_trigger_pps`-style rule (qosify [V]) | Bulk tin on egress; "in-home uploader" verdict from the bottleneck locator |
+| **Smart-TV streaming** (×3) | DASH/HLS adaptive bitrate over HTTPS/QUIC; segment bursts then idle [K]; 4K about 15–25 Mbps [S] | Bursts fight with calls; an unfair share makes one TV rebuffer | Periodic bursts from a CDN; medium-long flows; per-host steady average | Best-Effort tin with per-host fairness (`dual-dsthost`); verify no rebuffering |
+| **Gaming** (console/PC) | Small UDP at a tick rate of about 20/60/128 pps (QoSmate [V]); consoles rarely mark DSCP [S]; cloud gaming (GFN) about 25 Mbps at 1080p60 and wants under 40–80 ms RTT [S] | Any queueing delay is felt directly; Wi-Fi retries cause spikes | Small packets, high and regular pps, bidirectional, UDP not on 443 from the console's IP | Video tin (CS4/AF41); Wi-Fi: per-station AQL lowered, airtime weight up during a "game" intent |
+| **Voice** (VoIP/WhatsApp audio) | RTP/UDP, about 20 ms packets [V sqm-autorate note] | Jitter | Tiny, regular, bidirectional UDP | Voice tin (EF): small, so it fits the 25% Voice cap |
+| **Web browsing** | Short TCP/QUIC bursts [K] | Page loads slow under load | Short flows, sparse | Best Effort; CAKE's sparse-flow boost already helps |
+| **IoT / smart home** | Small, chatty TCP/UDP; mDNS/multicast; many devices are 2.4 GHz-only and break on WPA3 [S] | Low-rate devices eat 2.4 GHz airtime and multicast time | SSID/VLAN membership (IoT network) + low rate | IoT SSID/VLAN, airtime weight 128, multicast→unicast |
+
+**The other "problem components"**
+
+| Component | What it is | Covered in |
+|---|---|---|
+| **Bufferbloat** | Oversized queues in the modem/ISP box and the ISP network | A1, A4 |
+| **The Wi-Fi performance anomaly** | Slow stations eat airtime | A5 |
+| **Variable capacity** | DOCSIS/FWA/evening congestion; the 100→20 Mbps scenario | S4 |
+| **Encrypted traffic** | You cannot read payload: K1, ECH | S2, `04` |
+| **CGNAT and double NAT in India** | Shared IPv4 addresses and an ISP box we can't bridge | A1 |
+
+---
+
+## Part H: separate routers and multiple networks, and how open-source tools help
+
+People often solve home lag by **adding boxes**. The table shows what each setup does to the problem, and what LagLens recommends.
+
+| Setup | What actually happens | Open-source help | LagLens recommendation |
+|---|---|---|---|
+| **ISP box + our router** (double NAT) | Common in India when bridge mode is flaky [S]. The queue sits in the ISP box unless we shape below it. ISP-box Wi-Fi clients bypass our shaper | CAKE `ingress` + overhead settings; sqm-scripts | Our router is the only client of the ISP box; turn the ISP box's Wi-Fi off; shape at 85–95% (A1) |
+| **Extra access points / mesh nodes** | Wireless backhaul roughly halves throughput per hop and adds latency (vendor/anecdotal) [S]; each AP has its own airtime and queues; gateway QoS can't see Wi-Fi contention at a remote AP | **usteer** (multi-node: nodes share client info) or **DAWN** (decentralised 802.11k/v) [V/S]; **prplMesh / RDK unified-wifi-mesh** (EasyMesh) [V]; **OpenWISP** to manage several OpenWrt APs [V]; per-AP mac80211 airtime fairness / AQL | **Wired backhaul**; same SSID on all APs with 11k/v; run the LagLens Wi-Fi agent on *each* OpenWrt AP and send its station stats to the controller; report per-hop RTT if mesh is used |
+| **A separate router just for IoT/guests** | Isolates devices, but if it shares the same channel it still competes for airtime; two routers mean two NATs and no shared policy | VLANs + a separate SSID on **one** router (`06`); client isolation; mDNS reflector if casting crosses the boundary [S] | Prefer a **VLAN + SSID on the same router** (one policy point, one airtime scheduler) over a second box |
+| **Two ISPs on two separate routers** (devices pick by Wi-Fi name) | Each device is stuck on whichever router it joined. No per-flow choice, no failover for a running call, two independent queues with no coordination | **pbr** (nftables-native policy routing), our own nft marks + `ip rule`, **cake-autorate per WAN** [V]; mwan3 is still iptables-based [V] | Put **both WANs on one router** so traffic is chosen **per class**: interactive flows on the steadier link, bulk on the other within a data budget, a call's failover in milliseconds (`05`) |
+| **Phone hotspot as a second network** (Plexo-style) | Plexo speeds up only its own downloads by splitting files across interfaces [V]. A router cannot split arbitrary apps' traffic like that | USB tethering (`kmod-usb-net-rndis`; stability varies by release [S]); engarde for bounded duplication of a call [V]; OpenMPTCProuter only for full bonding via a VPS [V] | **Class-aware steering, not bonding**. Bonding adds relay latency (one OMR user: about 15 ms single line → about 30 ms bonded) [S] |
+| **Buying a "gaming router" with built-in QoS** | Opaque features; users regain speed by switching off ASUS Adaptive QoS/Trend Micro; eero's equivalent is opaque [S] | OpenWrt + CAKE is the transparent alternative | Our transparency (show what changed, why, and the measured effect) is the selling point vs these products (S10) |
+
+**Conclusion:** more boxes rarely help unless something **coordinates** them. LagLens's design point is **one policy brain**:
+- It sees every WAN, the gateway queues and every AP's station statistics.
+- It decides per flow and per device.
+- It acts at the right place: a WAN shaper, a Wi-Fi airtime weight on a specific AP, or a path choice.
+- Every action is bounded, reversible and verified.
+
+---
+
+## Part I: coverage index (every component, and where it is covered)
+
+| # | Component | Underlying tech | Source(s) | Optimisation + community | How it solves the brief |
+|---|---|---|---|---|---|
+| 1 | Fibre/ONT/ISP box | GPON, OMCI, VLAN, PPPoE, CGNAT | A1 | A1 | A1, H |
+| 2 | WAN port PHY/MAC/switch | Ethernet PHY, DSA switch, EEE, MTU | A2 | A2 | A2 |
+| 3 | Router SoC/CPU/RAM/flash | Single-core CAKE limit, IRQ/RPS, memory, flash wear | A3 | A3 (device table) | A3, C |
+| 4 | Offload engines | MediaTek PPE/WED, Qualcomm NSS | A3 | A3 | A3 |
+| 5 | Kernel path / qdiscs | BQL, GSO split, netfilter, IFB, CAKE | A4 | A4 (exact commands) | D1–D3 |
+| 6 | Wi-Fi radios and stack | mac80211 FQ-CoDel, DRR airtime, AQL, RFC 8325, drivers | A5 | A5, `06` | D4, D5 |
+| 7 | Client devices | NIC roaming, TCP stack, apps, MAC randomisation | A6 | A6 | G |
+| 8 | Traffic types (problem) | WebRTC, TCP bulk, DASH/HLS, game UDP, IoT | G | G | G, D |
+| 9 | Second WAN / relay | Tethering, FWA, pbr, engarde, MPTCP | `05`, S7, H | `05`, H | D6, H |
+| 10 | Separate routers / mesh | usteer, DAWN, EasyMesh, OpenWISP, VLANs | H | H | H |
+| 11 | Collector (S1) | ePPing, irtt, tc stats, iw | B | B | D |
+| 12 | Classifier (S2) | nfstream + LightGBM + calibration | B | B | D1, D3 |
+| 13 | Correction store (S3) | Overrides + labels | B | B | K5 |
+| 14 | Capacity estimator (S4) | Delay control + change-point | B | B | D2 |
+| 15 | Bottleneck locator (S5) | Split RTT + station stats | B | B | D4 |
+| 16 | Policy engine (S6) | Reconcile loop + guardrails | B | B | D |
+| 17 | Enforcers (S7) | CAKE, ctinfo, nft timeout sets, airtime, 11v, ip rule | B, A4 | B | D1–D6 |
+| 18 | Safety manager (S8) | Commit-confirmed, LKG, watchdog | B | B | D7 |
+| 19 | QoE verifier (S9) | flent, crusader, RPM, WebRTC stats, vcaml | B | B | D |
+| 20 | Intent API/UI (S10) | REST, TTL boosts, MQTT/HA | B | B | C5, O5 |
+| 21 | Dashboard (S11) | Own exporter + Prometheus/Grafana | B | B | O3 |
+| 22 | Test harness (S12) | netns, netem + tbf, flent batch | B | B | O4, O8 |
+| 23 | Data store (S13) | JSONL decision log, TSDB | B | B | K7, K10 |
+| 24 | Test servers (H6) | irtt/netserver self-hosted | B | B | K7 |
+| 25 | Operator management (P4) | TR-181, TR-369/USP, OBUSPA | B | B | O6 |
+
+**Known gaps in the evidence (stated plainly)**
+- **Reddit** was blocked for direct reading and largely refused by the search tool. Reddit content appears only via a few mirror links, so community points rely mostly on the OpenWrt forum, GitHub issues, vendor forums (SNB, eero, TP-Link, GL.iNet) and TechEnclave, via search summaries.
+- **Devpost:** no comparable QoS hackathon project was found.
+- Every [S] item should be re-checked before it goes on a slide.
