@@ -33,7 +33,7 @@ Splitting traffic by band helps, but **the gain is airtime, not router CPU**.
 | **Home** (main) | 2.4 + 5 GHz, same name | Phones, laptops, tablets (devices that move around) | 802.11k/v + steering (usteer or DAWN), MBO | They roam and get steered to the best band for *where they are* |
 | **Home-IoT** | 2.4 GHz only | Smart plugs, cameras, bulbs (many are 2.4-only [K]) | Client isolation, own VLAN, low airtime weight, multicast→unicast, default CAKE tin Best-Effort/Bulk | Keeps IoT chatter off 5 GHz, and adds a security boundary |
 | **Home-Fast** (optional) | 5 GHz only | Fixed, near-AP, high-value devices: desk PC, console, TV in the same room | Higher airtime weight; eligible for Voice/Video tins | Predictable low latency for stationary devices |
-| **Guest** (optional) | Either | Visitors | `airtime_bss_limit`, isolation | Can't hog the air |
+| **Guest** (optional) | Either | Visitors | Lower per-station weight (set by LagLens), isolation | Can't hog the air |
 
 Keep the total per radio at 3 or fewer.
 
@@ -45,15 +45,16 @@ Option names were checked against the official schema [V].
 config wifi-device 'radio0'            # 2.4 GHz
     option band '2g'
     option htmode 'HE20'               # 20 MHz on 2.4 GHz, channels 1/6/11
-    option cell_density '1'            # basic rates 6/12/24 Mbps when legacy_rates=0
-    option legacy_rates '0'            # drop 802.11b rates -> less beacon/legacy airtime
-    option airtime_mode '2'            # hostapd per-BSS dynamic airtime policy
+    option cell_density '2'            # 2.4 GHz: basic rates 12/24 Mbps -> less beacon airtime
+    option legacy_rates '0'            # 802.11b rates off (already the OpenWrt default)
+    option airtime_mode '0'            # hostapd leaves weights alone; LagLens is the ONLY owner
+                                       # (modes 2/3 recompute weights on a timer and overwrite iw changes)
 
 config wifi-device 'radio1'            # 5 GHz
     option band '5g'
-    option htmode 'HE80'
+    option htmode 'HE80'               # prefer non-DFS channels 36-48 for demo stability
     option cell_density '1'
-    option airtime_mode '2'
+    option airtime_mode '0'
 
 config wifi-iface 'home2g'             # same SSID on both radios -> steering possible
     option device 'radio0'
@@ -67,21 +68,33 @@ config wifi-iface 'home5g'
     option ieee80211k '1'
     option bss_transition '1'
     option mbo '1'
-    option airtime_bss_weight '256'
 
 config wifi-iface 'iot'
     option device 'radio0'
     option ssid 'Home-IoT'
     option network 'iot'               # separate VLAN/subnet -> separate CAKE/DSCP default
+    option encryption 'psk2'           # WPA2 only: many IoT devices fail on WPA3/transition/PMF
     option isolate '1'
     option multicast_to_unicast '1'
-    option airtime_bss_weight '64'     # IoT gets a small share of 2.4 GHz airtime under contention
+    # IoT stations get weight 128 from LagLens (never below 128 -> no starvation)
 ```
 
 **Notes**
 - **`airtime_mode` values** are 0 off, 1 static, 2 per-BSS dynamic, and 3 per-BSS limit [V, hostapd.conf].
-- **Per-station weights** can also be changed live with `iw dev <if> station set <MAC> airtime_weight <w>`; the default is 256 [V].
-- **Weights depend on the driver.** They only take effect on drivers that advertise `AIRTIME_FAIRNESS`, which mt76 does [V].
+  - In modes 2 and 3, hostapd recomputes station weights every `airtime_update_interval` (200 ms), so it overwrites any `iw` change [V].
+  - **Pick exactly one owner of the weights:**
+    - Mode 0 plus LagLens (recommended), or
+    - Mode 3 for a fixed IoT cap with no live per-station changes.
+- **Per-station weights** can be changed live with `iw dev <if> station set <MAC> airtime_weight <w>` or `ubus call hostapd.<if> update_airtime`. The default weight is 256.
+  - Limit LagLens to a whitelist of values, {128, 256, 512, 1024}.
+  - Give every weight change a TTL back to 256 [V].
+- **Weights only work on some drivers.** nl80211 refuses them (`EOPNOTSUPP`) unless the driver advertises `AIRTIME_FAIRNESS` [V].
+  - **Supported:** mt76 (MediaTek), ath9k, and ath10k (conditionally).
+  - **Not supported:** mainline **ath11k/ath12k** (Qualcomm Wi-Fi 6/7) and Broadcom.
+  - Detect support with `iw phy`. Without it, fall back to DSCP/tc-only actions.
+- **Turn MediaTek WED offload off** if you want AQL and airtime fairness to apply [S].
+- **Lower AQL for latency-critical stations only.** Use the per-station `…/stations/<MAC>/aql` debugfs file rather than the global setting [V].
+- **MAC addresses change.** iOS and Android may use rotating private MACs, so re-bind each device's policy on every association (hostapd `sta-connected` event) [S].
 - **Weak-signal options:** `rssi_reject_assoc_rssi` and `rssi_ignore_probe_request` stop a far device from joining the weaker band. Use them with care [V].
 
 ## 4. Making it CS3-worthy: use-aware band selection (the "AI vs baseline" part)
