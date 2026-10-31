@@ -15,6 +15,7 @@
 | `05_evidence_plan.md` | Spikes A/B/C to get *real* numbers before the deadline, and how to use them |
 | `06_judge_qa.md` | 17 likely judge questions with answers |
 | `07_round2_plan.md` | 4-week Round-2 build plan, roles, hardware, risks, limitations |
+| `08_hardware_plan.md` | Our existing devices assessed, what to buy (prices, links), demo topology |
 | `evidence/testbed.sh` + `summarize.py` | Emulated home testbed (no QoS vs CAKE); plumbing validated |
 | `../research/01`–`09`, `../research/tools/split_rtt.py` | All research, sources and the split-RTT tool |
 
