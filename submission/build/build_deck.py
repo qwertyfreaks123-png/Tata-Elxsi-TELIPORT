@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fill the official TELIPORT S4 template with the LagLens one-slider (cover + content).
 
-Reads copy.json (slide text) and writes ../Freaks_CS3_LagLens_Round1.pptx.
+Reads copy.json (slide text) and writes ../Freaks_CS3_LagLens_Round1_final.pptx (the Round-1 submission).
 All visuals are native shapes so the exported PDF stays sharp.
 """
 import copy
@@ -19,7 +19,7 @@ from pptx.util import Inches, Pt
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE.parent.parent / "problems" / "Teliport S4_Submission Template.pptx"
-OUT = HERE.parent / "Freaks_CS3_LagLens_Round1_technical.pptx"
+OUT = HERE.parent / "Freaks_CS3_LagLens_Round1_final.pptx"
 C = json.loads((HERE / "copy.json").read_text(encoding="utf-8"))
 
 NAVY = RGBColor(0x0B, 0x3A, 0x66)
@@ -31,6 +31,8 @@ RED = RGBColor(0xC0, 0x39, 0x2B)
 TEXT = RGBColor(0x1F, 0x29, 0x33)
 MUTED = RGBColor(0x5B, 0x67, 0x70)
 LINE = RGBColor(0xB8, 0xD4, 0xE6)
+AI_FILL = RGBColor(0xED, 0xEF, 0xF2)    # light grey behind the "LagLens AI" column
+AI_TEXT = RGBColor(0xA8, 0x4A, 0x00)    # darker orange: 5.0:1 contrast on AI_FILL
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 FONT = "Calibri"
 
@@ -245,11 +247,12 @@ def fill_content(slide):
             cell.margin_top = cell.margin_bottom = Inches(0.015)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             cell.fill.solid()
-            cell.fill.fore_color.rgb = NAVY if r == 0 else (BOX if r % 2 else RGBColor(0xF4, 0xF9, 0xFD))
+            ai = r > 0 and ci == 2
+            cell.fill.fore_color.rgb = NAVY if r == 0 else (AI_FILL if ai else (BOX if r % 2 else RGBColor(0xF4, 0xF9, 0xFD)))
             p = cell.text_frame.paragraphs[0]
             cell.text_frame.word_wrap = True
-            color = WHITE if r == 0 else (ORANGE if ci == 2 else TEXT)
-            set_run(p.add_run(), val, 8, r == 0 or ci == 0, color)
+            color = WHITE if r == 0 else (AI_TEXT if ai else TEXT)
+            set_run(p.add_run(), val, 8, r == 0 or ci == 0 or ai, color)
     # drop the table style banding so our fills show
     tblPr = tbl._tbl.tblPr
     tblPr.set("firstRow", "0"); tblPr.set("bandRow", "0")

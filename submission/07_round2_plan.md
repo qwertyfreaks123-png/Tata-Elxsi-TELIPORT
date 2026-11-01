@@ -11,7 +11,7 @@
 
 | Week | Build | Exit test |
 |---|---|---|
-| 0 (5–13 Nov, before R2 opens) | Order and flash the **Archer AX23 v1/v1.20** as a dumb AP; verify `airtime_weight`/AQL; bring up the UTM VM router on 3 USB-LAN adapters (Jio, Airtel, LAN); run evidence spikes A/B/C (`05_evidence_plan.md`) | AP passes the airtime check; VM routes both WANs; first measured EMULATED numbers |
+| 0 (5–13 Nov, before R2 opens) | Get the **Flint 2** (gateway) and **Archer AX23 v1/v1.20** (second AP) and flash OpenWrt; tether the Jio and Airtel phones over USB as WAN-1/WAN-2; verify `airtime_weight`/AQL; set up the cloud irtt server; run evidence spikes A/B/C (`05_evidence_plan.md`) | Both boxes pass the airtime check; gateway routes both SIM WANs; first measured EMULATED numbers |
 | 1 (14–20 Nov) | Testbed (namespaces, YAML scenarios, seeds); baselines (no QoS, static CAKE + rules, cake-autorate); collector (ePPing, irtt, tc/iw stats); own Prometheus exporter | S1–S3 reproduce; baselines logged; A/A noise measured |
 | 2 (21–27 Nov) | Classifier (nfstream → LightGBM → calibration/abstain; session/day splits); capacity estimator (change-point + intent-aware target) | Macro-F1 + abstain on held-out sessions; 100→20 Mbps settle time vs cake-autorate |
 | 3 (28 Nov–4 Dec) | Bottleneck locator (rules vs model, fault injection); Wi-Fi actuator on the real mt76 router (airtime/AQL/11v, capability gate); policy engine + guardrails; safety manager (commit-confirmed, LKG, watchdog); intent API/UI | Wi-Fi scenarios W1/W2; rollback demos pass |
@@ -22,7 +22,7 @@
 
 | Who | Owns |
 |---|---|
-| **Uma Sai Sri Masina** (CSE Cyber Security), network and safety lead | VM router + AX23 AP setup, CAKE/IFB/nft enforcers, multi-WAN policy routing, Wi-Fi actuator, safety manager (rollback, watchdog), secrets/licence hygiene |
+| **Uma Sai Sri Masina** (CSE Cyber Security), network and safety lead | OpenWrt router (Flint 2) + AX23 AP setup, SIM-data WANs, CAKE/IFB/nft enforcers, multi-WAN policy routing, Wi-Fi actuator, safety manager (rollback, watchdog), secrets/licence hygiene |
 | **Movva Chenna Kesav** (CSE AI & ML), ML and data lead | Collector features, classifier (LightGBM + calibration/abstain), capacity estimator, bottleneck locator, evaluation and statistics |
 | **Shared** | Intent API/UI, dashboard, experiment reports, deck and demo video, README |
 
@@ -30,10 +30,13 @@
 
 | Item | Status |
 |---|---|
-| **TP-Link Archer AX23 v1/v1.20** (OpenWrt mt76 AP) | **To buy**, about ₹4,399–5,499 [S]; order by about 5 Nov; check the revision before opening |
-| MacBook + UTM Linux VM (router + controller) | Owned |
+| **GL.iNet Flint 2 (GL-MT6000)**, OpenWrt mt76 gateway | **To borrow or buy if shortlisted**; Indian price to check |
+| **TP-Link Archer AX23 v1/v1.20** (OpenWrt mt76, second AP) | **To borrow or buy if shortlisted**, about ₹4,399–5,499 [S]; check the revision before opening |
+| Powered USB 3 hub (two tethered phones) | To buy, about ₹1–2k (estimate) |
+| Jio + Airtel mobile data (SIM), phones on USB tethering (two WANs) | Owned; watch data caps |
+| MacBook + UTM Linux VM (controller, ML, netns lab) | Owned |
 | 3 × USB-C Ethernet adapters | Owned |
-| Jio 30 Mbps + Airtel 40 Mbps lines (two real WANs) | Active |
+| Free-tier cloud VM (irtt server) | To set up (free) |
 | ESP32-S3 Mini (IoT / slow station) | Owned |
 
 ## 5. Risks

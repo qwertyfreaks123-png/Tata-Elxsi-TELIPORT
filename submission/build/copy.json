@@ -20,7 +20,7 @@
   "Licences listed, no secrets in the repo"
  ],
  "arch_title": "One policy brain on the home router",
- "lanes": "Devices → home router (edge) → WAN-1 / WAN-2   ·   data: time series + decision log   ·   analytics: models   ·   UI: intent + dashboard",
+ "lanes": "Devices → home router → WAN-1 Jio / WAN-2 Airtel (SIM data)   ·   data: metrics + decision log   ·   analytics: models   ·   UI: intent + dashboard",
  "boxes": {
   "sense": [
    "Sense",
@@ -48,7 +48,7 @@
   ],
   "act_path": [
    "Act: path",
-   "Per-flow choice of WAN-1 or WAN-2"
+   "Per-flow choice of WAN-1 (Jio SIM) or WAN-2 (Airtel SIM)"
   ],
   "prove": [
    "Prove or roll back",
@@ -86,7 +86,7 @@
   ]
  ],
  "evidence": [
-  "Scenarios: ISO + call · 100→20 Mbps · 3 TVs + game · Wi-Fi airtime hog · weak Wi-Fi link · second line",
+  "Scenarios: ISO + call · 100→20 Mbps · 3 TVs + game · Wi-Fi airtime hog · weak Wi-Fi link · second SIM",
   "Arms: no QoS · static CAKE + rules · cake-autorate · LagLens. Same seed, 5+ runs, A/A noise floor",
   "Metrics: p95/p99 added latency, jitter, loss, Jain fairness, bulk goodput, adaptation time, flaps/min, CPU",
   "Targets: call p95 added latency < 30 ms during an ISO download · bulk keeps ≥ 90% goodput · zero starvation · settles < 5 s after 100→20 Mbps"
@@ -106,8 +106,8 @@
   ]
  ],
  "poc": [
-  "Real test home: Jio 30 + Airtel 40 Mbps fibre (two real WANs), Linux router VM, OpenWrt mt76 AP, ESP32-S3 as IoT station; netns testbed (EMULATED)",
-  "Production: RDK-B or prplOS plugin over USP; QoE telemetry to cut truck rolls",
+  "Real test home: Jio + Airtel mobile data (SIM) as two WANs, no 2nd broadband line · OpenWrt mt76 router + 2nd AP · ESP32-S3 IoT · netns lab (EMULATED)",
+  "Production: RDK-B / prplOS plugin over USP; QoE telemetry cuts truck rolls",
   "Round 2: testbed + baselines → ML + estimator → locator, Wi-Fi, safety → full matrix + demo"
  ],
  "footer1": "Stack: Linux 6.12 · OpenWrt 25.12.6 · CAKE · nftables · hostapd/mac80211 · ePPing · irtt 0.9.2 · flent 2.3.0 · iperf3 3.22 · LightGBM 4.7.0 · Prometheus/Grafana",
@@ -116,8 +116,8 @@
  "cover_team": "Team Freaks",
  "cover_lines": [
   "LagLens: Adaptive QoS Engine for Mixed Home Broadband Traffic",
-  "Uma Sai Sri Masina (Team Lead) · 2023000452 · B.Tech CSE (Cyber Security), 4th year",
-  "Movva Chenna Kesav · 2023000511 · B.Tech CSE (AI & ML), 4th year",
+  "Uma Sai Sri Masina (Team Lead) · 2023000511 · B.Tech CSE (Cyber Security), 4th year",
+  "Movva Chenna Kesav · 2023000452 · B.Tech CSE (AI & ML), 4th year",
   "GITAM (Gandhi Institute of Technology and Management), Visakhapatnam"
  ]
 }
