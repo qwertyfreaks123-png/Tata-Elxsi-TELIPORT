@@ -3,3 +3,4 @@ copy_prose.txt
 render*/
 render/
 tpl/
+__pycache__/
