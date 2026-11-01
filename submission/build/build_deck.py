@@ -19,7 +19,7 @@ from pptx.util import Inches, Pt
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE.parent.parent / "problems" / "Teliport S4_Submission Template.pptx"
-OUT = HERE.parent / "Freaks_CS3_LagLens_Round1.pptx"
+OUT = HERE.parent / "Freaks_CS3_LagLens_Round1_technical.pptx"
 C = json.loads((HERE / "copy.json").read_text(encoding="utf-8"))
 
 NAVY = RGBColor(0x0B, 0x3A, 0x66)
