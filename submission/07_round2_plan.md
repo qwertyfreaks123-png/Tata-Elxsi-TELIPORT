@@ -11,27 +11,30 @@
 
 | Week | Build | Exit test |
 |---|---|---|
+| 0 (5–13 Nov, before R2 opens) | Order and flash the **Archer AX23 v1/v1.20** as a dumb AP; verify `airtime_weight`/AQL; bring up the UTM VM router on 3 USB-LAN adapters (Jio, Airtel, LAN); run evidence spikes A/B/C (`05_evidence_plan.md`) | AP passes the airtime check; VM routes both WANs; first measured EMULATED numbers |
 | 1 (14–20 Nov) | Testbed (namespaces, YAML scenarios, seeds); baselines (no QoS, static CAKE + rules, cake-autorate); collector (ePPing, irtt, tc/iw stats); own Prometheus exporter | S1–S3 reproduce; baselines logged; A/A noise measured |
 | 2 (21–27 Nov) | Classifier (nfstream → LightGBM → calibration/abstain; session/day splits); capacity estimator (change-point + intent-aware target) | Macro-F1 + abstain on held-out sessions; 100→20 Mbps settle time vs cake-autorate |
 | 3 (28 Nov–4 Dec) | Bottleneck locator (rules vs model, fault injection); Wi-Fi actuator on the real mt76 router (airtime/AQL/11v, capability gate); policy engine + guardrails; safety manager (commit-confirmed, LKG, watchdog); intent API/UI | Wi-Fi scenarios W1/W2; rollback demos pass |
 | 4 (5–11 Dec) | Full experiment matrix (scenarios × arms × ≥5 seeds); dashboard with annotations; scripted demo; limitations page; optional 2nd-WAN module; TR-181/USP mapping slide | Report with "results that don't favour us" section |
 | Buffer (12–13 Dec) | Deck, video, submission | — |
 
-## 3. Roles (3-person team)
+## 3. Roles (Team Freaks, 2 people; a suggestion matched to your branches)
 
-| Role | Owns |
+| Who | Owns |
 |---|---|
-| **A: Network/kernel lead** | Testbed, CAKE/IFB/nft enforcers, Wi-Fi actuator, safety manager |
-| **B: ML/data lead** | Collector features, classifier, estimator, locator, evaluation |
-| **C: Product/UX lead** | Intent API/UI, dashboard, experiment reports, deck/video, licences, README |
+| **Uma Sai Sri Masina** (CSE Cyber Security), network and safety lead | VM router + AX23 AP setup, CAKE/IFB/nft enforcers, multi-WAN policy routing, Wi-Fi actuator, safety manager (rollback, watchdog), secrets/licence hygiene |
+| **Movva Chenna Kesav** (CSE AI & ML), ML and data lead | Collector features, classifier (LightGBM + calibration/abstain), capacity estimator, bottleneck locator, evaluation and statistics |
+| **Shared** | Intent API/UI, dashboard, experiment reports, deck and demo video, README |
 
-(For two people, merge C into A and B.)
+## 4. Hardware (decided 1 Nov; details in `08_hardware_plan.md`)
 
-## 4. Hardware to arrange now
-
-- One OpenWrt-supported **mt76** router (MT7981/MT7986 class; check the hardware revision before buying).
-- A Linux laptop (dual boot is fine).
-- Optional: USB-Ethernet adapter, a smart plug for IoT, a phone for the hotspot path.
+| Item | Status |
+|---|---|
+| **TP-Link Archer AX23 v1/v1.20** (OpenWrt mt76 AP) | **To buy**, about ₹4,399–5,499 [S]; order by about 5 Nov; check the revision before opening |
+| MacBook + UTM Linux VM (router + controller) | Owned |
+| 3 × USB-C Ethernet adapters | Owned |
+| Jio 30 Mbps + Airtel 40 Mbps lines (two real WANs) | Active |
+| ESP32-S3 Mini (IoT / slow station) | Owned |
 
 ## 5. Risks
 

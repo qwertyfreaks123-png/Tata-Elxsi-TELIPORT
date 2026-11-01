@@ -67,6 +67,7 @@
 
 - **Prototype:**
   - netns emulation on a laptop (labelled EMULATED);
-  - **one OpenWrt 25.12 router on mt76 (MediaTek MT7981/MT7986)**, with WED and flow offload off and single-queue CAKE;
+  - **a UTM Linux VM as the router** (Jio 30 Mbps + Airtel 40 Mbps on USB-C Ethernet), with single-queue CAKE per WAN;
+  - **an OpenWrt mt76 access point: TP-Link Archer AX23 v1/v1.20** (decided 1 Nov; see `08_hardware_plan.md`) for the Wi-Fi airtime/AQL/802.11v actions;
   - real WebRTC and DASH clients.
 - **Stack:** Linux, CAKE, nftables/conntrack, IFB, mac80211 airtime/AQL, hostapd, ePPing, irtt, flent, LightGBM, Prometheus/Grafana. Versions are listed in `02_slide_blueprint.md`.

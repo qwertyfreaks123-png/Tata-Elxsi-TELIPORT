@@ -1,5 +1,7 @@
 # 05 · Evidence plan: real numbers before the deadline (optional but powerful)
 
+**Status (1 Nov):** no spike was run before the Round-1 deadline, so the submitted slide uses *targets only*. Spikes A, B and C move to Round-2 week 0 (5–13 Nov); Spike C uses the Archer AX23 v1/v1.20 once it is flashed.
+
 **Rule:** a number goes on the slide **only if measured**, with N, the setup and the label (EMULATED / real home). If a spike fails or shows nothing, the slide uses *targets* instead. Never extrapolate.
 
 ## Spike A: "Where does our home's lag live?" (about 2 h, needs a Linux laptop)
