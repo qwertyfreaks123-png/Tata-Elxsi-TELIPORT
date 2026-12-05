@@ -2,6 +2,35 @@
 
 *Updated 1 Nov 2026 (evening). Device serials, MACs and Wi-Fi passwords from the photos are deliberately **not** recorded here.*
 
+## Update (5 Dec 2026): the team's own PC replaces the Flint 2 as the router
+
+**What the team owns now**
+- **Uma's home (main testbed):** desktop PC (i7-8700, 6C/12T, 24 GB RAM, NVMe, VT-x), MacBook M5, ESP32-S3 Mini, Jio router.
+- **Kesav's home:** Samsung Galaxy Book5 360 (Core Ultra 7, Arc, NPU), ASUS Vivobook 16X K3605VC (RTX 3050), Airtel router, plus a neighbour's Jio connection.
+
+**Decision**
+- **The PC runs native Ubuntu (dual boot) as the LagLens gateway:** CAKE, IFB, nftables, collector, controller, dashboard.
+- **WANs:** the Jio router on the onboard Ethernet port, and/or the Jio and Airtel phones on USB tethering (the PC has several USB ports, so no hub is needed).
+- **ML training** on the Vivobook (CUDA). An optional local small model for rephrasing the Lag Report runs on the Galaxy Book's NPU.
+- **Clients:** Mac (call), Galaxy Book (game), Vivobook (download), phones, ESP32 (slow 11b / IoT station).
+
+**What to buy (target: delivered by Mon 8 Dec)**
+
+| Priority | Item | Why | Notes |
+|---|---|---|---|
+| **1** | **GL.iNet Beryl AX (GL-MT3000)**, a MediaTek MT7981 (mt76) Wi-Fi 6 router | OpenWrt-based firmware, and stock OpenWrt is supported. Used as a **dumb AP** behind the PC for per-station airtime weight / AQL. No hardware-revision lottery | Amazon.in tracker: about ₹9,999–14,849 [S]. On arrival check `iw phy \| grep -iE 'AIRTIME_FAIRNESS\|AQL'`; return if missing |
+| 2 (cheaper alternative or backup) | **Alfa AWUS036ACM** (MediaTek MT7612U USB Wi-Fi) | In-kernel driver since 4.19, known as a stable AP-mode adapter [S]. Turns the PC itself into the AP with hostapd (one box) | Check India price. Airtime-weight support over USB is **not verified**: run the same `iw phy` check. **Avoid MT7921AU adapters**: AP-mode crashes reported [S] |
+| 3 | USB-C (female) → USB-A (male) adapter ×1, **or** a USB-A gigabit Ethernet adapter (e.g. TP-Link UE300) | Second Ethernet port on the PC (LAN to the AP), using our USB-C adapters | Any local computer shop |
+| 4 | Cat6 cables ×2–3, a 16 GB+ USB stick for the Ubuntu installer | If not already owned | Local shop |
+
+**Dropped**
+- **Archer AX23:** new stock may be **v2**, which uses a Qualcomm IPQ5018 and has no OpenWrt support [S]. The supported v1/v1.20 cannot be guaranteed when ordering online.
+- **Flint 2:** the PC does its job, and Indian availability is uncertain.
+- **Powered USB hub:** the PC has enough ports.
+- **4G/5G USB modems:** the phones are enough.
+
+**If nothing arrives by Monday:** run the lab (netns) and the real SIM/Jio WAN tests on the PC. Wi-Fi airtime is then shown as design + a stated limitation.
+
 ## 0. Decisions (1 Nov 2026)
 
 1. **Internet sources are Jio and Airtel mobile data (SIM), not two broadband lines.** Judges might reasonably ask why a normal home would have two fixed lines. A home with one connection plus phones on two networks is common, so the second WAN looks realistic. Mobile data also changes speed constantly. That is exactly the "line dips from 100 to 20 Mbps" case LagLens must handle (cake-autorate itself was written for variable LTE links [S]).
