@@ -1,5 +1,7 @@
 # 01 · Concept lock: what we submit (CS3)
 
+> **Round-1 record.** The current solution, including the PC gateway, the borrowed AP and the capability levels, is in `00_SOLUTION.md`. The hardware section below is out of date.
+
 *Locked 30 Oct 2026 for Round 1 (deadline **1 Nov 2026, 23:59 IST**, confirmed on the portal). Built from `research/01`–`09`.*
 
 ## The one-liners

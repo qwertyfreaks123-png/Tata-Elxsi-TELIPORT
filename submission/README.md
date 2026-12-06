@@ -18,6 +18,7 @@
 | `Freaks_CS3_LagLens_Round1_balanced.pptx` / `.pdf` | Balanced alternative, built by `build/build_balanced.py` |
 | `Freaks_CS3_LagLens_Round1.pptx` / `.pdf` | Plain-English alternative, built by `build/build_one_slider.py` |
 | `Freaks_CS3_LagLens_Idea_Deck.pptx` | 9-slide plain-English deck for Round 2, built by `build/build_deck_v2.py` |
+| `00_SOLUTION.md` | **The current solution in one place** (problem, loop, capability levels, prototype, scenarios, targets) |
 | `01_concept_lock.md` | Final concept, one-liners, differentiators, scope, what we won't claim |
 | `02_slide_blueprint.md` | Layout, zone-by-zone copy, fonts, the 60-second test |
 | `03_architecture_diagram.md` | Hero diagram spec + Mermaid draft + callouts |
