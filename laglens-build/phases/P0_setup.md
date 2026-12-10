@@ -9,14 +9,18 @@
 - The PC is backed up.
 
 ## Requirements (true at the end)
-- R0.1 Kiro opens `laglens-build/` and lists the 7 steering files and 8 specs.
+- R0.1 Kiro opens `laglens-build/` and lists the 7 steering files and 8 specs; Python 3.12 venv active; `git push` works from the Mac.
 - R0.2 The UTM Ubuntu 24.04 ARM VM prints `MODULES_OK` and `CAKE_OK` (`docs/01` §1b, §3).
 - R0.3 The PC runs Ubuntu 24.04 (dual boot), prints `MODULES_OK` and `CAKE_OK`, and its versions are in `HANDOFF.md`.
 - R0.4 `DECISIONS.md` D1, D14, D15 and D16 are answered.
 - R0.5 The Wi-Fi device has been requested from the lender (D3 pending is fine).
 
 ## Steps (do in this order, with overlap)
-1. **Mac (5 min):** Kiro → Open Folder `laglens-build/`. Check **Steering** and **Specs** in the Kiro panel.
+1. **Mac (10 min):**
+   - **Python 3.12:** macOS's built-in `python3` is 3.9, which is too old. Run `brew install python@3.12` (or use the python.org installer). Check with `python3.12 --version`.
+   - In `laglens-build/`: `python3.12 -m venv .venv && source .venv/bin/activate`. Select `.venv` as Kiro's Python interpreter.
+   - **GitHub push works:** `git push` from the Mac succeeds (sign in with `gh auth login` or an SSH key) so Kiro can commit and push.
+   - Kiro → Open Folder `laglens-build/`. Check **Steering** (7 files) and **Specs** (8) in the Kiro panel.
 2. **Mac (start, then leave it running):** UTM VM install (`docs/01` §1b).
 3. **PC (in parallel, ~1–1.5 h):** dual-boot Ubuntu (`docs/01` §1), then tools (§2) and checks (§3).
 4. **Kiro (while installs run):** paste the prompt below, then go straight to P1. Kiro's work doesn't need the VM yet.

@@ -3,7 +3,7 @@ inclusion: always
 ---
 # Tech stack and environments
 
-- **Language:** Python ≥ 3.10.
+- **Language:** Python ≥ 3.10 (use the project `.venv` made with Python 3.12; on the Mac, never the system `python3` 3.9). Tests run with `.venv/bin/python -m unittest`.
   - The **core daemon uses the standard library only**.
   - Extras are allowed only in `ml/` and `analysis/`: `lightgbm`, `scikit-learn`, `numpy`, `pandas`, `matplotlib`.
 - **Enforcement tools:** `tc` (iproute2, CAKE, IFB, ctinfo, mirred), `nft`, `conntrack`, `iw`, `ip`. Measurement: `ping`, `irtt` (if installed), `iperf3`.

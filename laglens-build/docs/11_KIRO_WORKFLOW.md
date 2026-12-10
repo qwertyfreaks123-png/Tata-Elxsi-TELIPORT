@@ -5,7 +5,8 @@
 2. `git clone <repo>`. In Kiro: **Open Folder → `laglens-build/`**.
 3. Check that **Steering** shows: `product`, `tech`, `structure`, `testing`, `security`, `workflow` (always), and `ui-style` (only when UI files are open).
 4. Check that **Specs** shows `01-foundation … 08-deliverables`. Each has Requirements / Design / Tasks.
-5. In a terminal: `python3 --version` (≥ 3.10). Then `python3 -m venv .venv` and use it as Kiro's interpreter.
+5. macOS's built-in `python3` is **3.9 (too old)**. Run `brew install python@3.12`, then `python3.12 -m venv .venv && source .venv/bin/activate`, and select `.venv` as Kiro's interpreter.
+6. Make sure `git push` works from the Mac (`gh auth login` or an SSH key).
 
 ## 2. Models: Auto vs manual
 - **Default: Auto** (1.0× credits; Kiro picks the model per request).
