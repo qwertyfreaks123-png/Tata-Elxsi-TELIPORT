@@ -1,5 +1,8 @@
 # Round 1 submission package: CS3 "LagLens" (Team Freaks)
 
+> **Round 2 build:** everything needed to build LagLens is in [`../laglens-build/`](../laglens-build/README.md). Start there.
+
+
 **Deadline: 1 Nov 2026, 23:59 IST** (confirmed on the gradpartners portal). **Upload by 17:00 IST.**
 
 **Status (1 Nov)**
