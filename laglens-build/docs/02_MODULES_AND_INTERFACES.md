@@ -2,41 +2,36 @@
 
 The brief asks for "independently testable modules" with "inputs, outputs, state transitions, failure handling and success conditions for each module". This file is that specification. The code must match it. If the code needs to differ, change this file in the same commit.
 
-## 1. Code layout (created in Turns 2–4)
+## 1. Code layout (built in phases P1–P4 by Kiro; reusable groups per `.kiro/steering/structure.md`)
 
 ```
 laglens-build/
 ├── laglens/
-│   ├── __init__.py         version
-│   ├── __main__.py         CLI entry: python -m laglens ...
-│   ├── contracts.py        shared dataclasses/enums (§2): FIXED
-│   ├── config.py           load + validate config JSON (§3)
-│   ├── shell.py            run/read system commands; dry-run; history
-│   ├── decisionlog.py      JSONL event log (§4) + in-memory tail
-│   ├── collector.py        MONITOR: parsers + Collector.sample()
-│   ├── estimator.py        ESTIMATE: RateController per WAN direction
-│   ├── classifier.py       UNDERSTAND: RuleClassifier (baseline), MLClassifier, corrections
-│   ├── locator.py          LOCATE: RuleLocator (baseline); MLLocator (stretch)
-│   ├── report.py           EXPLAIN: Lag Report sentences
-│   ├── probe.py            capability check → Level
-│   ├── enforcer.py         ADAPT: tc/nft/iw/ip commands + undo (§6)
-│   ├── policy.py           DECIDE: verdict + intent → actions, guardrails
-│   ├── verify.py           VERIFY: keep/rollback, guards, anti-flap
-│   ├── daemon.py           the loop, signals, safe mode
-│   └── ui/
-│       ├── server.py       HTTP API + intent endpoints (§7)
-│       └── index.html      dashboard (no external CDN needed)
-├── ml/        record_flows.py · train_classifier.py · models/ · data/ (git-ignored raw)
-├── analysis/  summarize_matrix.py · make_charts.py
-├── lab/       testbed.sh · scenarios/S1…S5.sh · run_matrix.sh · summarize.py
-├── deploy/    pc_gateway_setup.sh · reset.sh · laglens.service (systemd)
-├── tests/     test_<module>.py (unittest, no root)
-├── configs/   lab.json · home_pc.json (placeholders) · home_pc.local.json (git-ignored)
-├── results/   run outputs (commit summaries, not pcaps)
-└── LICENSES.md · SETUP.md (final setup guide, Turn 6)
+│   ├── __init__.py · __main__.py      CLI entry: python -m laglens ...
+│   ├── core/       contracts.py (§2, FIXED) · config.py (§3) · shell.py · validate.py · decisionlog.py (§4)
+│   ├── parsers/    tc.py · ping.py · iw.py · conntrack.py · iperf3.py · irtt.py      (pure)
+│   ├── metrics/    stats.py (percentiles, jitter, loss, Jain, settle time, RPM, MAPE)  (pure)
+│   ├── net/        commands.py (every tc/nft/iw/ip command + undo, §6)               (pure)
+│   ├── sense/      collector.py                     MONITOR
+│   ├── brain/      estimator.py · classifier.py · locator.py · report.py   ESTIMATE / UNDERSTAND / LOCATE / EXPLAIN
+│   ├── act/        probe.py · enforcer.py · policy.py · verify.py         PROBE / ADAPT / DECIDE / VERIFY
+│   ├── daemon.py                                    the loop, signals, safe mode
+│   └── ui/         server.py · index.html · style.css · app.js   (§7, style: docs/10)
+├── scenarios/  runner.py · S1–S5.json · F.json   (one runner for lab and real home)
+├── lab/        testbed.sh · run_matrix.sh · demo.sh · summarize.py
+├── clients/    role scripts (sh + ps1) · esp32_slow_station/
+├── ml/         generators/ · record_flows.py · train_classifier.py · evaluate.py · models/ · data/
+├── analysis/   summarize_matrix.py · make_charts.py · anonymise.py
+├── deploy/     pc_gateway_setup.sh · reset.sh · laglens.service
+├── scripts/    test.sh
+├── tests/      test_<module>.py (unittest, no root; Linux-only tests skipped elsewhere)
+├── configs/    lab.json · home_pc.json (placeholders) · home_pc.local.json (git-ignored)
+├── results/    run outputs (commit summaries, not pcaps)
+└── SETUP.md · LICENSES.md (spec 08)
 ```
+In §5 below, a module named like `collector.py` lives in the subpackage shown here (e.g. `laglens/sense/collector.py`).
 
-## 2. Data contracts: `laglens/contracts.py` (copy exactly in Turn 2)
+## 2. Data contracts: `laglens/core/contracts.py` (copy exactly in spec 01, task 2)
 
 ```python
 """Shared data types for LagLens. FIXED interface: change only together with docs/02."""
@@ -421,7 +416,7 @@ Each row = **Inputs → Outputs · States · Failure handling · Success conditi
 
 ## 6. Enforcement recipes (with undo)
 
-**Verify syntax on the PC in Turn 3** and update here if anything differs.
+**Verify the syntax in the Linux VM (spec 04, task 6)** and update here if anything differs.
 
 **Setup per WAN** (upload on WAN egress, download on the IFB, with DSCP restore):
 ```bash

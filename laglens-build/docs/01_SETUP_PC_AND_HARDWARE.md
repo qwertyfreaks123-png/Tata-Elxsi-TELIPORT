@@ -10,7 +10,8 @@ This setup guide doubles as a brief deliverable: "prerequisites, exact versions,
 | Lab (EMULATED) | The same PC, network namespaces | Uma |
 | WAN options | Jio router (fibre); Jio/Airtel phones on USB tethering (mobile data) | Uma (Jio + phone), Kesav (Airtel + neighbour's Jio) |
 | Clients at Uma's | MacBook M5 (video call), phones (video / game / download), ESP32-S3 (IoT / slow 11b station) | Uma |
-| Clients at Kesav's | Galaxy Book5 360, Vivobook 16X (RTX 3050), phones | Kesav |
+| Clients brought on test day | Galaxy Book5 360 (game), Vivobook 16X (download), phones (`docs/12`) | Kesav (test day only) |
+| Builder machine | MacBook M5 16 GB: Kiro + UTM Ubuntu VM (lab while building) | Uma |
 | Wi-Fi with airtime control (**optional**) | Borrowed GL.iNet Beryl AX (GL-MT3000) / Flint 2 (GL-MT6000) **or** ALFA AWUS036ACM (MT7612U) in the PC | Borrow list: `reference/borrow_list.md` |
 | Small extras | USB-C(F)→USB-A(M) adapter or TP-Link UE300 (second Ethernet port), Cat6 cables, USB-C **data** cables, 16 GB+ USB stick | Local shop |
 
@@ -30,7 +31,16 @@ This setup guide doubles as a brief deliverable: "prerequisites, exact versions,
 
 *Why native Ubuntu:* Windows has no CAKE/tc. WSL2's kernel lacks the queueing modules. A VM is fine for the lab, but not for the real gateway.
 
-## 2. Install tools (about 10 min)
+## 1b. UTM Ubuntu VM on the Mac (lab while building, Uma, about 40 min, runs in the background)
+
+1. Install **UTM** (mac.getutm.app). Download **Ubuntu Server 24.04 LTS for ARM64** (ubuntu.com/download/server/arm).
+2. UTM → Create → **Virtualize** → Linux → the ISO. Give it **4 GB RAM, 4 CPU cores, 30 GB disk**, Shared Network.
+3. Install it with OpenSSH enabled. Then in a Mac terminal: `ssh <user>@<vm-ip>`. Running VM commands from the Mac terminal is easiest.
+4. In the VM: `sudo apt update && sudo apt -y full-upgrade`, then do §2 and §3 below. `git clone` the repo inside the VM, and `git pull` after every Kiro commit.
+5. Use the VM for the lab (`lab/testbed.sh`), the daemon smoke tests (spec 04) and ML recording (spec 07). The **PC** stays the real gateway and runs the full matrix (P5).
+6. Watch the Mac's memory (`docs/11` §3). Pause the VM when it's not needed.
+
+## 2. Install tools (about 10 min; on the VM and on the PC)
 
 ```bash
 sudo apt install -y git python3 python3-venv python3-pip iproute2 iperf3 iputils-ping \
@@ -41,7 +51,7 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install --upgrade pip lightgbm scikit-learn numpy pandas matplotlib   # ML/analysis only
 ```
 
-## 3. Verify kernel features and record versions (must pass before Turn 3)
+## 3. Verify kernel features and record versions (VM and PC; must pass before P3)
 
 ```bash
 # Kernel modules: all must load without error
@@ -62,7 +72,7 @@ sudo sysctl -w net.netfilter.nf_conntrack_acct=1
 uname -r; lsb_release -ds; tc -V; nft --version; iw --version; iperf3 --version | head -1; python3 --version; conntrack --version
 ```
 
-## 4. Lab baseline (EMULATED, Turn 1)
+## 4. Lab baseline (EMULATED, P0/P1 on the PC; can also run in the VM)
 
 ```bash
 cd lab
@@ -93,7 +103,7 @@ Phone (Jio/Airtel SIM) ──USB tethering──► PC (Ubuntu, LagLens) ──E
 1. Phone: Settings → Hotspot & tethering → **USB tethering** ON. Find the interface with `ip -br link` (named like `usb0` or `enx…`).
 2. Jio router admin page: note its LAN subnet (often `192.168.29.0/24`, router `.1`), then **turn its DHCP server off**.
    - If DHCP can't be turned off, give the test clients a **static IP** with gateway = the PC (`192.168.29.2`) instead.
-3. Run `deploy/pc_gateway_setup.sh` (written in Turn 3). It:
+3. Run `deploy/pc_gateway_setup.sh` (written in spec 04, task 7). It:
    - sets the PC's LAN IP to `192.168.29.2/24`;
    - enables IPv4/IPv6 forwarding;
    - adds NAT (masquerade) on the WAN;
@@ -129,6 +139,6 @@ Phone ──USB tethering───────┼──► PC (LagLens) ──en
 
 ## 6. Safety on the real gateway
 
-- Always keep a way back: `sudo python3 -m laglens --safe-mode` (static CAKE), and `deploy/reset.sh` (removes all LagLens qdiscs, nft table and ip rules). Both are written in Turn 3.
+- Always keep a way back: `sudo python3 -m laglens --safe-mode` (static CAKE), and `deploy/reset.sh` (removes all LagLens qdiscs, nft table and ip rules). Both are written in spec 04, task 7.
 - Mobile data: log the bytes used per run and keep real-SIM runs short (2–3 min).
 - Never commit real MAC addresses, Wi-Fi passwords or phone numbers. `configs/home_pc.json` uses placeholders; the real file is `configs/home_pc.local.json` (git-ignored).

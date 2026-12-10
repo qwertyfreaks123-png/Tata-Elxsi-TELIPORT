@@ -1,40 +1,22 @@
-# HANDOFF log
+# HANDOFF: notes between chats and sessions
 
-Update this at the **end of every turn**. The next person (and their AI session) reads it first. The newest entry goes on top.
-
----
-
-## Template (copy for each turn)
+Kiro adds a **short** entry (3–6 lines) at the end of every task or session, with the **newest on top**. The next chat reads only the top entry. Keep it short to save context.
 
 ```
-## Turn N — <name> — <date, time IST>
-**Done**
-- …
-**Not done / blocked**
-- …
-**How to run what exists**
-- …
-**Results produced (path, label EMULATED/REAL HOME, N runs)**
-- …
-**Known issues / risks**
-- …
-**Next turn: first step**
-- …
+## <date time IST> · <spec>/<task> · <model used: Auto/…>
+Done: …
+Not done / blocked: …
+How to run: …
+Results (path, EMULATED/REAL HOME, N): …
+Next: …
 ```
 
 ---
 
-## Turn 0 — planning (prepared before the build)
-**Done**
-- Solution agreed (`docs/00_SOLUTION.md`).
-- Build plan, module specs, test plan, deck/video plan, deliverables checklist written.
-- Fixtures (synthetic) and configs added.
-- Existing lab testbed (`lab/testbed.sh`) and `tools/split_rtt.py` copied in. The testbed's plumbing was checked in a container without `sch_cake`; its **CAKE arm has never run yet**.
-
-**Not done**
-- No LagLens code yet.
-- No measured numbers yet.
-- Wi-Fi device not yet borrowed (see `docs/reference/borrow_list.md`).
-
-**Next turn: first step**
-- Turn 1 (Uma): follow `docs/01_SETUP_PC_AND_HARDWARE.md` §1–§3 on the PC.
+## 10 Dec 2026 · planning · (prepared in Claude Code)
+- **Done:**
+  - plan, steering, 8 specs, HLD/LLD, security, UI style, Kiro workflow, test plan, test-device kit, risks, decisions;
+  - fixtures and configs;
+  - existing `lab/testbed.sh` (its CAKE arm has **never run on a real kernel**) and `tools/split_rtt.py`.
+- **Not done:** no code, no measured numbers, Wi-Fi device not borrowed yet.
+- **Next:** Phase 0 in `docs/03_BUILD_PLAN.md`. Answer `DECISIONS.md` D1, D14, D15, D16 first.
