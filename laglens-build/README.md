@@ -14,7 +14,7 @@ Team Freaks · TELIPORT Season 4 · Case Study 3 (MCV).
    - product, tech, structure, testing, security, workflow;
    - UI style (loaded only when UI files are open).
 3. Read `DECISIONS.md` and answer the open decisions (5 minutes).
-4. Follow `docs/03_BUILD_PLAN.md`, phase by phase. Each phase says which **spec** to run (`.kiro/specs/<NN-name>/tasks.md`).
+4. Follow the **phase runbooks in [`phases/`](phases/README.md)**: P0 → P8, one file each, with requirements, steps, the Kiro prompt and an exit checklist. Each phase says which **spec** to run. The specs live in `.kiro/specs/<NN-name>/` (requirements, design, tasks). That folder starts with a dot, so it's **hidden in Finder**: press `Cmd + Shift + .` to show it; Kiro shows it under Specs.
 5. For each task, open a **fresh chat** with `prompts/NEW_TASK.md`, or use Kiro's task buttons. At the end of each task, tick it in `STATUS.md`. Kiro keeps `INDEX.md` and `HANDOFF.md` up to date.
 
 ## Key files
@@ -24,9 +24,10 @@ Team Freaks · TELIPORT Season 4 · Case Study 3 (MCV).
 | `STATUS.md` | Checklist of phases, specs and tasks; current blockers |
 | `DECISIONS.md` | Choices only Uma can make, each with a recommendation and a deadline |
 | `HANDOFF.md` | Short notes from the last chat/session for the next one |
-| `docs/03_BUILD_PLAN.md` | Phases, AI-time schedule, what runs in parallel |
+| `phases/P0…P8` | **Step-by-step runbook per build phase** (start here after the decisions) |
+| `.kiro/specs/01…08/` | Requirements → design → tasks per component group (hidden folder) |
+| `docs/03_BUILD_PLAN.md` | Overview schedule, AI-time vs human time, cut order |
 | `docs/11_KIRO_WORKFLOW.md` | Models (Auto vs manual), sub-agents and memory, context clearing, credits |
-| `.kiro/specs/01…08` | Requirements → design → tasks for each reusable component group |
 
 ## Non-negotiables (brief)
 - No decryption.

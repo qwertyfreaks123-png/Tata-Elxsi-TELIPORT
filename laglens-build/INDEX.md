@@ -8,7 +8,9 @@
 |---|---|
 | What LagLens is | `docs/00_SOLUTION.md` |
 | Rules for AI work | `.kiro/steering/*.md` |
-| What to do next | `STATUS.md` → the first unticked item; then that spec's `tasks.md` |
+| What to do next | `STATUS.md` → the first unticked phase → `phases/P<N>_*.md` → that spec's `tasks.md` |
+| A phase's requirements, steps and Kiro prompt | `phases/P0_setup.md` … `phases/P8_video_submit.md` |
+| Detailed code requirements | `.kiro/specs/<NN>/requirements.md` (hidden folder) |
 | Notes from the last session | `HANDOFF.md` (top entry) |
 | A module's inputs/outputs/states/failure/success | `docs/02_MODULES_AND_INTERFACES.md` §5.x |
 | Data types | `docs/02` §2 → `laglens/core/contracts.py` |
@@ -41,6 +43,7 @@
 | `HANDOFF.md` | Session notes |
 | `.kiro/steering/` | `product.md` `tech.md` `structure.md` `testing.md` `security.md` `ui-style.md` `workflow.md` |
 | `.kiro/specs/01-foundation/` … `08-deliverables/` | requirements / design / tasks per component group |
+| `phases/README.md` + `phases/P0…P8_*.md` | Runbook per build phase (requirements R<phase>.<n>, steps, Kiro prompt, exit checklist) |
 | `docs/00_SOLUTION.md` | Agreed solution |
 | `docs/01_SETUP_PC_AND_HARDWARE.md` | Ubuntu on PC, UTM VM on the Mac, tools, topologies, checks |
 | `docs/02_MODULES_AND_INTERFACES.md` | Contracts, config, log, module specs, command recipes, API, data formats |

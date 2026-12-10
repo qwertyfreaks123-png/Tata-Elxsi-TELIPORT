@@ -1,5 +1,7 @@
 # 03 · Build plan: Uma builds with Kiro; Kesav joins on test day
 
+**Step-by-step runbooks for each phase:** `phases/P0_setup.md` … `phases/P8_video_submit.md` (requirements, steps, Kiro prompt, exit checklist).
+
 ## How the time works
 - **AI time:** Kiro writes code. A spec with 5–9 tasks takes roughly **45 min – 2.5 h**, faster when its waves run in parallel.
 - **Human/machine time:** installs, cabling, test runs and recording. These can't be sped up.

@@ -4,7 +4,7 @@ Tick `[x]` when done. Kiro updates this at the end of every task. Details per ta
 
 **Now:** Phase 0 · **Blocked:** — · **Credits used / left:** — / ~9000 · **Last update:** 10 Dec (planning)
 
-## Phases (`docs/03_BUILD_PLAN.md`)
+## Phases (runbooks: `phases/P0…P8`; overview: `docs/03_BUILD_PLAN.md`)
 - [ ] **P0** Setup: Kiro opens the repo; UTM Ubuntu VM on the Mac; PC dual-boot Ubuntu; tool checks; first lab baseline on the PC
 - [ ] **P1** Spec 01 Foundation
 - [ ] **P2** Specs 02 Sense + 03 Brain (parallel)
